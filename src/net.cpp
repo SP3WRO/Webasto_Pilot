@@ -22,7 +22,7 @@ static void apStart(const Config& c) {
   WiFi.mode(haveNets(c) ? WIFI_AP_STA : WIFI_AP);
   WiFi.softAP("Webasto-Pilot", c.apPass);
   dns.start(53, "*", WiFi.softAPIP()); dnsOn = true; apOn = true;
-  logAdd("Sieć własna Webasto-Pilot, adres " + WiFi.softAPIP().toString());
+  logAdd(String(tr("Sieć własna Webasto-Pilot, adres ", "Own network Webasto-Pilot, address ")) + WiFi.softAPIP().toString());
 }
 static void apStop() {
   if (!apOn) return;
@@ -52,9 +52,9 @@ static void wifiLoop() {
   if (up && !wasSta) {
     wasSta = true; connecting = false; tStaUp = n; tried = 0;
     MDNS.end(); if (MDNS.begin(c.host)) MDNS.addService("http", "tcp", 80);
-    logAdd("WiFi " + WiFi.SSID() + ", adres " + WiFi.localIP().toString());
+    logAdd("WiFi " + WiFi.SSID() + tr(", adres ", ", address ") + WiFi.localIP().toString());
   }
-  if (!up && wasSta) { wasSta = false; tryFrom = n; tScan = 0; tried = 0; logAdd("Utracono WiFi"); }
+  if (!up && wasSta) { wasSta = false; tryFrom = n; tScan = 0; tried = 0; logAdd(tr("Utracono WiFi", "WiFi lost")); }
   // po połączeniu trzymamy własną sieć jeszcze chwilę, żeby telefon zdążył zobaczyć nowy adres
   if (up && apOn && !c.apAlways && n - tStaUp > 180000) apStop();
   if (!up && !apOn && n - tryFrom > 30000) apStart(c);
@@ -94,12 +94,12 @@ int mqttState() { return mqSt; }
 
 static void onMsg(char* topic, uint8_t* p, unsigned int n) {
   // komenda zapisana w brokerze jako "retained" odpalałaby piec po każdym połączeniu
-  if (millis() - mqSub < 2500) { logAdd("MQTT: pominięto starą komendę"); return; }
+  if (millis() - mqSub < 2500) { logAdd(tr("MQTT: pominięto starą komendę", "MQTT: old command skipped")); return; }
   String t(topic), v; for (unsigned i = 0; i < n && i < 32; i++) v += (char)p[i];
   v.trim(); String u = v; u.toUpperCase();
   int s = t.lastIndexOf('/'); String k = t.substring(s + 1);
-  if (k == "power") { if (u == "ON") { Cmd c{C_ON}; c.u = 0; post(c); logAdd("MQTT: włącz"); } else if (u == "OFF") { post({C_OFF}); logAdd("MQTT: wyłącz"); } }
-  else if (k == "run") { long m = v.toInt(); if (m > 0 && m <= 1440) { Cmd c{C_ON}; c.u = m; post(c); logAdd("MQTT: włącz na " + String(m) + " min"); } }
+  if (k == "power") { if (u == "ON") { Cmd c{C_ON}; c.u = 0; post(c); logAdd(tr("MQTT: włącz", "MQTT: turn on")); } else if (u == "OFF") { post({C_OFF}); logAdd(tr("MQTT: wyłącz", "MQTT: turn off")); } }
+  else if (k == "run") { long m = v.toInt(); if (m > 0 && m <= 1440) { Cmd c{C_ON}; c.u = m; post(c); logAdd(String(tr("MQTT: włącz na ", "MQTT: turn on for ")) + String(m) + " min"); } }
   else if (k == "mode") { Cmd c{C_MODE}; if (u == "AUTO") c.b = true; else if (u != "MANUAL") return; post(c); }
   else if (k == "temp") { float x = v.toFloat(); if (x >= 8 && x <= 36) { Cmd c{C_TEMP}; c.v = x; post(c); } }
   else if (k == "pump") { float x = v.toFloat(); if (x >= .8f && x <= 7) { Cmd c{C_PUMP}; c.v = x; post(c); } }
@@ -112,12 +112,12 @@ static void disc(const Config& c, const char* comp, const char* id, const char* 
 }
 static void discovery(const Config& c) {
   String b = c.mqttTopic, st = b + "/state";
-  disc(c, "switch", "power", "Ogrzewanie", [&](JsonDocument& j) { j["cmd_t"] = b + "/set/power"; j["stat_t"] = st; j["val_tpl"] = "{{ value_json.on }}"; j["ic"] = "mdi:fire"; });
-  disc(c, "select", "mode", "Tryb", [&](JsonDocument& j) { j["cmd_t"] = b + "/set/mode"; j["stat_t"] = st; j["val_tpl"] = "{{ value_json.mode }}"; j["options"][0] = "auto"; j["options"][1] = "manual"; });
-  disc(c, "number", "temp", "Temperatura zadana", [&](JsonDocument& j) { j["cmd_t"] = b + "/set/temp"; j["stat_t"] = st; j["val_tpl"] = "{{ value_json.setpoint }}"; j["min"] = 8; j["max"] = 36; j["unit_of_meas"] = "°C"; });
+  disc(c, "switch", "power", tr("Ogrzewanie", "Heating"), [&](JsonDocument& j) { j["cmd_t"] = b + "/set/power"; j["stat_t"] = st; j["val_tpl"] = "{{ value_json.on }}"; j["ic"] = "mdi:fire"; });
+  disc(c, "select", "mode", tr("Tryb", "Mode"), [&](JsonDocument& j) { j["cmd_t"] = b + "/set/mode"; j["stat_t"] = st; j["val_tpl"] = "{{ value_json.mode }}"; j["options"][0] = "auto"; j["options"][1] = "manual"; });
+  disc(c, "number", "temp", tr("Temperatura zadana", "Set temperature"), [&](JsonDocument& j) { j["cmd_t"] = b + "/set/temp"; j["stat_t"] = st; j["val_tpl"] = "{{ value_json.setpoint }}"; j["min"] = 8; j["max"] = 36; j["unit_of_meas"] = "°C"; });
   auto sens = [&](const char* id, const char* n, const char* unit, const char* cls) { disc(c, "sensor", id, n, [&](JsonDocument& j) { j["stat_t"] = st; j["val_tpl"] = String("{{ value_json.") + id + " }}"; if (unit) j["unit_of_meas"] = unit; if (cls) j["dev_cla"] = cls; }); };
-  sens("status", "Stan", nullptr, nullptr); sens("ambient", "Temperatura otoczenia", "°C", "temperature"); sens("case", "Temperatura wymiennika", "°C", "temperature");
-  sens("voltage", "Napięcie", "V", "voltage"); sens("pump", "Pompa", "Hz", "frequency"); sens("remaining", "Pozostały czas", "min", "duration"); sens("error", "Błąd", nullptr, nullptr);
+  sens("status", tr("Stan", "State"), nullptr, nullptr); sens("ambient", tr("Temperatura otoczenia", "Ambient temperature"), "°C", "temperature"); sens("case", tr("Temperatura wymiennika", "Heat exchanger temperature"), "°C", "temperature");
+  sens("voltage", tr("Napięcie", "Voltage"), "V", "voltage"); sens("pump", tr("Pompa", "Pump"), "Hz", "frequency"); sens("remaining", tr("Pozostały czas", "Time left"), "min", "duration"); sens("error", tr("Błąd", "Fault"), nullptr, nullptr);
 }
 static void mqttLoop() {
   Config c = cfgGet();
@@ -131,9 +131,11 @@ static void mqttLoop() {
     sock.setTimeout(3000); mqtt.setServer(host, c.mqttPort); mqtt.setCallback(onMsg); mqtt.setBufferSize(1024); mqtt.setSocketTimeout(4);
     String will = String(c.mqttTopic) + "/online";
     if (!mqtt.connect(c.host, c.mqttUser[0] ? c.mqttUser : nullptr, c.mqttUser[0] ? c.mqttPass : nullptr, will.c_str(), 1, true, "offline")) return;
-    mqSub = millis(); mqtt.subscribe((String(c.mqttTopic) + "/set/+").c_str()); logAdd("MQTT połączony");
+    mqSub = millis(); mqtt.subscribe((String(c.mqttTopic) + "/set/+").c_str()); logAdd(tr("MQTT połączony", "MQTT connected"));
   }
   mqSt = 2;
+  static uint8_t discLang = 0;
+  if (discLang != c.lang) { discLang = c.lang; mqDisc = false; }   // nowe nazwy w Home Assistant
   if (!mqDisc && c.ha) discovery(c);
   mqDisc = true;
   mqtt.loop();
@@ -142,9 +144,9 @@ static void mqttLoop() {
   static bool avail = false; bool av = s.link;
   if (av != avail || lastPub == "") { avail = av; mqtt.publish((String(c.mqttTopic) + "/online").c_str(), av ? "online" : "offline", true); }
   if (av) {
-    j["on"] = Heater::isOn(s.st.state) ? "ON" : "OFF"; j["status"] = statePl(s.st.state); j["mode"] = s.st.autoMode ? "auto" : "manual"; j["setpoint"] = s.st.setpoint;
+    j["on"] = Heater::isOn(s.st.state) ? "ON" : "OFF"; j["status"] = stateLabel(s.st.state); j["state"] = stateName(s.st.state); j["mode"] = s.st.autoMode ? "auto" : "manual"; j["setpoint"] = s.st.setpoint;
     j["ambient"] = s.st.ambient; j["case"] = s.st.caseT; j["voltage"] = roundf(s.st.volt * 10) / 10; j["pump"] = roundf(s.st.pump * 10) / 10;
-    j["remaining"] = (s.remain + 59999) / 60000; j["error"] = isFault(s.st.error) ? errorPl(s.st.error) : "brak";
+    j["remaining"] = (s.remain + 59999) / 60000; j["error"] = isFault(s.st.error) ? errorLabel(s.st.error) : tr("brak", "none");
   }
   String o; serializeJson(j, o);
   static uint32_t full = 0;

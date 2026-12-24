@@ -5,6 +5,7 @@
 #include <stdint.h>
 #include <stddef.h>
 #include <string.h>
+#include "i18n.h"
 
 enum Proto : uint8_t { PROTO_V1 = 1, PROTO_V2 = 2 };
 
@@ -94,24 +95,24 @@ inline const char* stateName(uint8_t s) {
   return "unknown";
 }
 
-inline const char* statePl(uint8_t s) {
+inline const char* stateLabel(uint8_t s) {
   switch (s) {
-    case ST_OFF: return "Wyłączony"; case ST_STARTUP: return "Rozruch"; case ST_WARMING: return "Rozgrzewanie świecy";
-    case ST_WARM_WAIT: return "Czeka na zapłon"; case ST_PRE_RUN: return "Zapłon"; case ST_RUNNING: return "Grzeje";
-    case ST_SHUTDOWN: return "Zatrzymywanie"; case ST_SHUTTING: return "Wygaszanie"; case ST_COOLING: return "Wychładzanie";
+    case ST_OFF: return tr("Wyłączony", "Off"); case ST_STARTUP: return tr("Rozruch", "Starting"); case ST_WARMING: return tr("Rozgrzewanie świecy", "Glow plug heating");
+    case ST_WARM_WAIT: return tr("Czeka na zapłon", "Waiting to ignite"); case ST_PRE_RUN: return tr("Zapłon", "Ignition"); case ST_RUNNING: return tr("Grzeje", "Heating");
+    case ST_SHUTDOWN: return tr("Zatrzymywanie", "Stopping"); case ST_SHUTTING: return tr("Wygaszanie", "Shutting down"); case ST_COOLING: return tr("Wychładzanie", "Cooling down");
   }
-  return "Nieznany stan";
+  return tr("Nieznany stan", "Unknown state");
 }
 
 inline bool isFault(uint8_t e) { return e > 1 && e != 0x0C; }
 
-inline const char* errorPl(uint8_t e) {
+inline const char* errorLabel(uint8_t e) {
   switch (e) {
-    case 0x02: return "Za niskie napięcie"; case 0x03: return "Za wysokie napięcie";
-    case 0x04: return "Usterka świecy żarowej"; case 0x05: return "Usterka pompy paliwa";
-    case 0x06: return "Przegrzanie"; case 0x07: return "Usterka wentylatora";
-    case 0x08: return "Brak połączenia ze sterownikiem"; case 0x09: return "Płomień zgasł";
-    case 0x0A: return "Usterka czujnika temperatury"; case 0x0B: return "Nieudany zapłon";
+    case 0x02: return tr("Za niskie napięcie", "Voltage too low"); case 0x03: return tr("Za wysokie napięcie", "Voltage too high");
+    case 0x04: return tr("Usterka świecy żarowej", "Glow plug fault"); case 0x05: return tr("Usterka pompy paliwa", "Fuel pump fault");
+    case 0x06: return tr("Przegrzanie", "Overheating"); case 0x07: return tr("Usterka wentylatora", "Fan fault");
+    case 0x08: return tr("Brak połączenia ze sterownikiem", "No link to controller"); case 0x09: return tr("Płomień zgasł", "Flame went out");
+    case 0x0A: return tr("Usterka czujnika temperatury", "Temp sensor fault"); case 0x0B: return tr("Nieudany zapłon", "Ignition failed");
   }
-  return isFault(e) ? "Nieznany błąd" : "";
+  return isFault(e) ? tr("Nieznany błąd", "Unknown fault") : "";
 }

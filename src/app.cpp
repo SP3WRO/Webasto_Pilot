@@ -57,6 +57,8 @@ static void cfgLoad() {
   c.mqttOn = j["mq"]["on"] | false; cp(c.mqttHost, 65, j["mq"]["h"] | ""); c.mqttPort = j["mq"]["port"] | 1883;
   cp(c.mqttUser, 33, j["mq"]["u"] | ""); cp(c.mqttPass, 65, j["mq"]["p"] | ""); cp(c.mqttTopic, 33, j["mq"]["t"] | "webasto"); c.ha = j["mq"]["ha"] | true;
   cp(c.tz, 48, j["tz"] | "CET-1CEST,M3.5.0,M10.5.0/3");
+  // sparowana płytka ze starszej wersji zostaje przy polskim
+  c.langSet = !j["lang"].isNull() || c.addr != 0; c.lang = (j["lang"] | 0) == 1; uiLang = c.lang;
   cfg = c;
 }
 static void cfgSave() {
@@ -66,7 +68,7 @@ static void cfgSave() {
   j["proto"] = c.proto; j["addr"] = c.addr; j["freq"] = c.freq; j["dbm"] = c.dbm;
   j["msv"] = c.minStartV; j["lv"] = c.lowV; j["mr"] = c.maxRun;
   j["mq"]["on"] = c.mqttOn; j["mq"]["h"] = c.mqttHost; j["mq"]["port"] = c.mqttPort; j["mq"]["u"] = c.mqttUser; j["mq"]["p"] = c.mqttPass; j["mq"]["t"] = c.mqttTopic; j["mq"]["ha"] = c.ha;
-  j["tz"] = c.tz;
+  j["tz"] = c.tz; if (c.langSet) j["lang"] = c.lang;
   String s; serializeJson(j, s); prefs.putString("cfg", s);
 }
 static void timersLoad() {
@@ -82,7 +84,7 @@ static void timersSave() {
   String s; serializeJson(j, s); prefs.putString("tim", s);
 }
 Config cfgGet() { Lock l; return cfg; }
-void cfgSet(const Config& c) { { Lock l; cfg = c; cfgSave(); } post({C_APPLY}); }
+void cfgSet(const Config& c) { { Lock l; if (strcmp(cfg.tz, c.tz)) { setenv("TZ", c.tz, 1); tzset(); } cfg = c; uiLang = c.lang; cfgSave(); } post({C_APPLY}); }
 void timersGet(Timer o[]) { Lock l; for (int i = 0; i < MAX_TIMERS; i++) o[i] = timers[i]; }
 void timersSet(const Timer in[]) { Lock l; for (int i = 0; i < MAX_TIMERS; i++) timers[i] = in[i]; timersSave(); }
 Snap snapGet() { Lock l; return snap; }
@@ -143,7 +145,7 @@ static void doPair(const Cmd& c, bool tuneOnly) {
   Config k = cfgGet();
   PairResult r;
   Proto proto = tuneOnly ? (Proto)k.proto : (Proto)c.u;
-  logAdd(tuneOnly ? "Strojenie częstotliwości" : proto == PROTO_V1 ? "Uczenie sterownika nowego pilota V1" : "Szukanie pieca");
+  logAdd(tuneOnly ? tr("Strojenie częstotliwości", "Tuning the frequency") : proto == PROTO_V1 ? tr("Uczenie sterownika nowego pilota V1", "Teaching the controller a new V1 remote") : tr("Szukanie pieca", "Searching for the heater"));
   if (proto == PROTO_V1) r = p.runV1(0x01010101 | (esp_random() & 0x00FEFEFE), 433920000);
   else if (tuneOnly) { radio.setProto(PROTO_V2); r = p.tuneV2(k.addr, k.freq); if (!r.verified) r.ok = false; }
   else {
@@ -155,12 +157,12 @@ static void doPair(const Cmd& c, bool tuneOnly) {
     radio.pairing = false;
 #endif
   }
-  if (pairCancel) { r = PairResult(); logAdd("Przerwano"); }
+  if (pairCancel) { r = PairResult(); logAdd(tr("Przerwano", "Cancelled")); }
   if (r.ok) {
     { Lock l; cfg.proto = r.proto; cfg.addr = r.addr; cfg.freq = r.freq; cfgSave(); }
-    char b[96]; snprintf(b, sizeof b, "Piec V%d %08lX, %.3f MHz, %s", (int)r.proto, (unsigned long)r.addr, r.freq / 1e6, r.verified ? "łączność potwierdzona" : "bez potwierdzenia łączności");
+    char b[96]; snprintf(b, sizeof b, tr("Piec V%d %08lX, %.3f MHz, %s", "Heater V%d %08lX, %.3f MHz, %s"), (int)r.proto, (unsigned long)r.addr, r.freq / 1e6, r.verified ? tr("łączność potwierdzona", "connection confirmed") : tr("bez potwierdzenia łączności", "connection not confirmed"));
     logAdd(b);
-  } else if (!pairCancel) logAdd(tuneOnly ? "Piec nie odpowiedział podczas strojenia" : "Nie znaleziono pieca");
+  } else if (!pairCancel) logAdd(tuneOnly ? tr("Piec nie odpowiedział podczas strojenia", "Heater did not respond during tuning") : tr("Nie znaleziono pieca", "Heater not found"));
   apply();
   Lock l; snap.pair.active = false; snap.pair.done = true; snap.pair.ok = r.ok; snap.pair.verified = r.verified; snap.pair.addr = r.addr; snap.pair.freq = r.freq; snap.pair.replies = r.replies;
 }
@@ -189,19 +191,19 @@ static void rfTask(void*) {
   esp_task_wdt_add(nullptr);
   Config c = cfgGet();
   radio.onRaw = onRaw;
-  if (!radio.begin(c.dbm)) logAdd("Radio SX1278 nie odpowiada, kod " + String(radio.stats.code));
+  if (!radio.begin(c.dbm)) logAdd(tr("Radio SX1278 nie odpowiada, kod ", "SX1278 radio not responding, code ") + String(radio.stats.code));
   heater.onEvent = [](const std::string& s) { logAdd(s.c_str()); };
   heater.onRunChange = saveRun;
   apply();
   // Rozruch pieca potrafi przysiąść napięciem i zresetować płytkę, dlatego wyłącznik czasowy przeżywa restart.
   uint32_t rm = prefs.getUInt("runMin", 0); int64_t se = prefs.getLong64("stopAt", 0);
   bool resolve = rm && se;
-  if (rm) { heater.restoreRun(rm * 60000UL, rm); logAdd("Po restarcie przywrócono wyłącznik czasowy"); }
+  if (rm) { heater.restoreRun(rm * 60000UL, rm); logAdd(tr("Po restarcie przywrócono wyłącznik czasowy", "Shut-off timer restored after restart")); }
   uint32_t radioRetry = millis();
   for (;;) {
     esp_task_wdt_reset();
     if (otaActive) { vTaskDelay(100); continue; }
-    if (!radio.stats.ok && millis() - radioRetry > 10000) { radioRetry = millis(); if (radio.begin(cfgGet().dbm)) { apply(); logAdd("Radio działa"); } }
+    if (!radio.stats.ok && millis() - radioRetry > 10000) { radioRetry = millis(); if (radio.begin(cfgGet().dbm)) { apply(); logAdd(tr("Radio działa", "Radio is working")); } }
     if (resolve && timeOk()) { resolve = false; int64_t left = se - time(nullptr); if (heater.remainingMs() && heater.runMin() == rm) heater.restoreRun(left > 0 ? (uint32_t)(left * 1000) : 1, rm); }
     if (stopPending && timeOk() && heater.remainingMs()) { stopPending = false; prefs.putLong64("stopAt", time(nullptr) + heater.remainingMs() / 1000); }
     Cmd cmd;
@@ -229,8 +231,8 @@ static void timersTick() {
     if (!hit.days) { timers[i].en = false; timersSave(); }
   }
   Snap s = snapGet();
-  if (s.link && Heater::isOn(s.st.state)) { logAdd("Timer " + String(i + 1) + ": piec już grzeje, pomijam"); return; }
-  logAdd("Timer " + String(i + 1) + ": włączam");
+  if (s.link && Heater::isOn(s.st.state)) { logAdd("Timer " + String(i + 1) + tr(": piec już grzeje, pomijam", ": heater already on, skipping")); return; }
+  logAdd("Timer " + String(i + 1) + tr(": włączam", ": turning on"));
   Cmd c{C_ON}; c.u = hit.run; c.b = true; post(c);
   if (hit.mode == 1) { Cmd m{C_TEMP}; m.v = hit.value; post(m); }
   if (hit.mode == 2) { Cmd m{C_PUMP}; m.v = hit.value; post(m); }

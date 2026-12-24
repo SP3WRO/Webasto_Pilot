@@ -116,8 +116,8 @@ void Heater::decodeV2(const Frame& f, const V2Info&) {
   _st.ms = _st.cfgMs = n;
   _st.valid = _st.cfgValid = _st.ambientValid = _st.caseValid = _st.voltValid = true;
   if (!_acted || n - _lastAct > _settle) { _fresh++; _freshCfg++; }
-  if (first || prevState != _st.state) ev(std::string("Stan: ") + statePl(_st.state));
-  if (prevErr != _st.error && isFault(_st.error)) ev(std::string("Błąd pieca: ") + errorPl(_st.error) + " (kod " + num(_st.error, 0) + ")");
+  if (first || prevState != _st.state) ev(std::string(tr("Stan: ", "State: ")) + stateLabel(_st.state));
+  if (prevErr != _st.error && isFault(_st.error)) ev(std::string(tr("Błąd pieca: ", "Heater fault: ")) + errorLabel(_st.error) + tr(" (kod ", " (code ") + num(_st.error, 0) + ")");
 }
 
 void Heater::decodeV1(const Frame& f) {
@@ -153,8 +153,8 @@ void Heater::decodeV1(const Frame& f) {
   _st.state = st; _st.error = err; _st.rssi = f.rssi; _st.ms = n; _st.valid = st != ST_UNKNOWN;
   if (cfg) { _st.cfgMs = n; _st.cfgValid = true; }
   if (!_acted || n - _lastAct > _settle) { _fresh++; if (cfg) _freshCfg++; }
-  if (first || prevState != _st.state) ev(std::string("Stan: ") + statePl(_st.state));
-  if (prevErr != err && isFault(err)) ev(std::string("Błąd pieca: ") + errorPl(err));
+  if (first || prevState != _st.state) ev(std::string(tr("Stan: ", "State: ")) + stateLabel(_st.state));
+  if (prevErr != err && isFault(err)) ev(std::string(tr("Błąd pieca: ", "Heater fault: ")) + errorLabel(err));
 }
 
 // ───────────── pętla główna ─────────────
@@ -183,17 +183,17 @@ void Heater::supervise() {
 
   if (_hasStop && reached(n, _stopAt)) {
     _stopAt = n + 60000;                              // gdyby się nie udało, ponowimy za minutę
-    requestOff("Koniec ustawionego czasu, wyłączam");
+    requestOff(tr("Koniec ustawionego czasu, wyłączam", "Set time is over, turning off"));
     return;
   }
   if (_c.maxRunMin && n - _onSince >= _c.maxRunMin * 60000UL) {
     _onSince = n - _c.maxRunMin * 60000UL + 60000;
-    requestOff("Limit czasu pracy, wyłączam");
+    requestOff(tr("Limit czasu pracy, wyłączam", "Run time limit reached, turning off"));
     return;
   }
   if (_c.lowV > 0 && _st.voltValid && _st.state == ST_RUNNING && _st.volt < _c.lowV) {
     if (!_low) { _low = true; _lowSince = n; }
-    else if (n - _lowSince > 60000) { _low = false; requestOff("Niskie napięcie akumulatora, wyłączam"); }
+    else if (n - _lowSince > 60000) { _low = false; requestOff(tr("Niskie napięcie akumulatora, wyłączam", "Low battery voltage, turning off")); }
   } else _low = false;
 }
 
@@ -217,7 +217,7 @@ bool Heater::powerGoalStep() {
   uint32_t ref = _pw.since;
   if (_st.valid && (int32_t)(_st.ms - ref) > 0) ref = _st.ms;
   if (n - ref > (want ? 45000u : 300000u)) {
-    fail(_pw, want ? "Piec nie odpowiada, nie włączono" : "Piec nie odpowiada, NIE potwierdzono wyłączenia");
+    fail(_pw, want ? tr("Piec nie odpowiada, nie włączono", "Heater not responding, not turned on") : tr("Piec nie odpowiada, NIE potwierdzono wyłączenia", "Heater not responding, turning off NOT confirmed"));
     if (want) _md = _tp = _pp = Goal();
     return false;
   }
@@ -229,26 +229,26 @@ bool Heater::powerGoalStep() {
   bool on = isOn(_st.state);
   if (want ? on : !on) {
     _pw = Goal();
-    if (want) { ev("Włączenie potwierdzone"); setRunMinutes(_pendRun); }
-    else ev("Wyłączenie potwierdzone");
+    if (want) { ev(tr("Włączenie potwierdzone", "Turning on confirmed")); setRunMinutes(_pendRun); }
+    else ev(tr("Wyłączenie potwierdzone", "Turning off confirmed"));
     return false;
   }
   if (want && isStopping(_st.state)) {                // piec musi się najpierw wychłodzić
-    if (n - _pw.since > 900000u) { fail(_pw, "Wychładzanie trwa za długo, nie włączono"); _md = _tp = _pp = Goal(); }
+    if (n - _pw.since > 900000u) { fail(_pw, tr("Wychładzanie trwa za długo, nie włączono", "Cooling down takes too long, not turned on")); _md = _tp = _pp = Goal(); }
     return false;
   }
   if (want && _checkVolt && _c.minStartV > 0 && _st.voltValid && _st.volt < _c.minStartV) {
     _md = _tp = _pp = Goal();
-    fail(_pw, "Za niskie napięcie do startu: " + num(_st.volt, 1) + " V");
+    fail(_pw, tr("Za niskie napięcie do startu: ", "Voltage too low to start: ") + num(_st.volt, 1) + " V");
     return false;
   }
   if (_pw.tries >= (want ? 5 : 12)) {                  // wyłączać próbujemy dużo wytrwalej
-    fail(_pw, want ? "Piec odbiera, ale nie chce się włączyć" : "Piec odbiera, ale nie chce się wyłączyć");
+    fail(_pw, want ? tr("Piec odbiera, ale nie chce się włączyć", "Heater receives, but won't turn on") : tr("Piec odbiera, ale nie chce się wyłączyć", "Heater receives, but won't turn off"));
     if (want) _md = _tp = _pp = Goal();
     return false;
   }
   _pw.tries++;
-  ev(want ? "Wysyłam: włącz" : "Wysyłam: wyłącz");
+  ev(want ? tr("Wysyłam: włącz", "Sending: on") : tr("Wysyłam: wyłącz", "Sending: off"));
   if (v1) {
     uint8_t f[V1_LEN];
     v1Build(_c.addr, 0x2B, want ? 0xAD : 0xAE, want ? 0x80 : 0x00, 0, f);
@@ -267,7 +267,7 @@ bool Heater::cfgGoalStep() {
   if (n - ref > 45000u) {
     bool off = _st.valid && _st.state == ST_OFF && linkOk();
     _md = _tp = _pp = Goal();
-    fail(g, off ? "Tę nastawę można zmienić dopiero podczas grzania" : "Piec nie odpowiada, nie zmieniono nastawy");
+    fail(g, off ? tr("Tę nastawę można zmienić dopiero podczas grzania", "This setting can only be changed while heating") : tr("Piec nie odpowiada, nie zmieniono nastawy", "Heater not responding, setting not changed"));
     return false;
   }
   if (!_st.cfgValid || n - _st.cfgMs > (v1 ? 6000u : 3000u) || _freshCfg < (_md.on && _md.tries ? 2 : 1)) return false;
@@ -283,15 +283,15 @@ bool Heater::cfgGoalStep() {
   }
   float tol = pump && !v1 ? (_pumpStep > 0 ? _pumpStep * 0.55f : 0.05f) : 0.5f;
   if (fabsf(diff) < tol) {
-    if (g.tries) ev(_md.on ? (cur > 0 ? "Tryb: termostat" : "Tryb: stała moc")
-                   : _tp.on ? "Temperatura zadana: " + num(cur, 0) + "°C"
-                            : v1 ? "Moc: H" + num(cur, 0) : "Pompa: " + num(cur, 1) + " Hz");
+    if (g.tries) ev(_md.on ? (cur > 0 ? tr("Tryb: termostat", "Mode: thermostat") : tr("Tryb: stała moc", "Mode: fixed power"))
+                   : _tp.on ? tr("Temperatura zadana: ", "Set temperature: ") + num(cur, 0) + "°C"
+                            : v1 ? tr("Moc: H", "Power: H") + num(cur, 0) : tr("Pompa: ", "Pump: ") + num(cur, 1) + " Hz");
     g = Goal();
     return false;
   }
   if (g.stuck >= 6 || g.tries >= 40) {
     _md = _tp = _pp = Goal();
-    fail(g, "Piec nie przyjął zmiany nastawy");
+    fail(g, tr("Piec nie przyjął zmiany nastawy", "Heater did not accept the change"));
     return false;
   }
   g.hasSeen = true; g.seen = cur; g.tries++;

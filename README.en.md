@@ -6,9 +6,7 @@ Control a Chinese diesel parking heater (often called a "Chinese Webasto") from 
 The board acts as the original radio remote. You don't open the heater, cut wires or add a CC1101 module,
 because the firmware uses the SX1278 radio already on the board.
 
-![Phone panel](docs/img/panel.png)
-
-> The panel, the OLED screen and the log are in Polish only for now. The [label table](#polish-labels) below covers what you need.
+![Phone panel](docs/img/panel.en.png)
 
 ## Exhaust fumes warning
 
@@ -29,17 +27,16 @@ You use this software at your own risk.
 - 8 weekly or one-time timers.
 - MQTT with Home Assistant discovery.
 - Up to three WiFi networks, plus its own `Webasto-Pilot` network when none is in range.
+- Panel, screen, log and MQTT in English or Polish.
 - OLED screen with large values that change every 3 seconds.
 - Updates from the panel, without a cable.
 - Optional: panel password, maximum run time, low-voltage shut-off.
 
-Cooling down, pairing and updating:
-
-![Cooling down, pairing and updating](docs/img/panel2.png)
+(Panel screenshots show sample data.)
 
 Board screen (rendering):
 
-![Board screen](docs/img/oled.png)
+![Board screen](docs/img/oled.en.png)
 
 ## Supported controllers
 
@@ -60,7 +57,7 @@ Do you have a V2 heater? Please open an issue to say whether it works, and attac
 
 ## Flashing
 
-Ready-made files for version 1.2.0 (folder [download](download)):
+Ready-made files for version 1.3.0 (folder [download](download)):
 
 - [`webasto-pilot-windows.zip`](https://github.com/SP3WRO/Webasto_Pilot/raw/main/download/webasto-pilot-windows.zip) (Windows)
 - [`webasto-pilot-full.bin`](https://github.com/SP3WRO/Webasto_Pilot/raw/main/download/webasto-pilot-full.bin), first flash over USB
@@ -69,8 +66,7 @@ Ready-made files for version 1.2.0 (folder [download](download)):
 ### Windows, the easy way
 
 1. Download and **extract** [`webasto-pilot-windows.zip`](https://github.com/SP3WRO/Webasto_Pilot/raw/main/download/webasto-pilot-windows.zip).
-2. Run `WGRAJ.bat`. Its messages are in Polish. The steps are: unplug the board and attach the antenna, press Enter, plug the board in.
-   It finds the board by itself and shows `GOTOWE!` when it is done.
+2. Run `FLASH.bat` and follow the messages. It finds the board by itself once you plug it in.
 
 ### Any system
 
@@ -78,19 +74,21 @@ Ready-made files for version 1.2.0 (folder [download](download)):
     esptool --chip esp32 --baud 460800 write_flash 0x0 webasto-pilot-full.bin
 
 `webasto-pilot-full.bin` erases settings and pairing. Install later versions from the panel:
-Ustawienia → System → `webasto-pilot-ota.bin`.
+Settings → System → `webasto-pilot-ota.bin`.
 
 ## First start
 
 1. Connect your phone to the `Webasto-Pilot` network. The password is on the board's screen.
 2. Open `http://192.168.4.1`.
-3. Go to Ustawienia → Parowanie pieca (Settings → Heater pairing) and tap **Szukaj pieca** (Find heater).
+3. Go to Settings → Heater pairing and tap **Find heater**.
 4. Keep pressing any button on the original remote so that it stays awake.
-5. When the heater appears in the list, tap **To mój** (It's mine). The original remote keeps working.
-6. Enter your home network in Ustawienia → WiFi. The panel is then at `http://webasto.local`
+5. When the heater appears in the list, tap **It's mine**. The original remote keeps working.
+6. Check the language and time zone in Settings → Język / Language. A new board takes them from the first phone
+   that opens the panel. Timers depend on the time zone.
+7. Enter your home network in Settings → WiFi. The panel is then at `http://webasto.local`
    or at the address shown on the board's screen.
 
-Without the original remote, choose "Nie mam pilota, stary sterownik H1-H6" and put the controller in pairing mode.
+Without the original remote, choose "No remote, older H1-H6 controller" and put the controller in pairing mode.
 This route has not been confirmed on a real heater. With protocol V2, the controller's pairing mode is enough.
 
 ## Why you can rely on it
@@ -107,7 +105,7 @@ and every failed start (about 3%) was reported.
 
 ## Panel and network security
 
-The panel has no password by default, so anyone on your WiFi can start the heater. Set one in Ustawienia → Hasło do panelu
+The panel has no password by default, so anyone on your WiFi can start the heater. Set one in Settings → Panel password
 (user name `admin`). The connection is not encrypted, so **don't expose the panel to the internet**. Use a VPN for remote access.
 
 Protocol V1 itself has no protection. Anyone in range who knows your remote's address can control the heater.
@@ -115,19 +113,20 @@ Remove the address and the frames from a diagnostic report before you publish it
 
 ## MQTT and Home Assistant
 
-Turn it on in Ustawienia → MQTT i Home Assistant. The default topic is `webasto`.
+Turn it on in Settings → MQTT and Home Assistant. The default topic is `webasto`.
 
 | Topic | Direction | Content |
 |---|---|---|
 | `webasto/online` | from the board | `online` / `offline` |
-| `webasto/state` | from the board | JSON: `on`, `status`, `mode`, `setpoint`, `ambient`, `case`, `voltage`, `pump`, `remaining`, `error` |
+| `webasto/state` | from the board | JSON: `on`, `state`, `status`, `mode`, `setpoint`, `ambient`, `case`, `voltage`, `pump`, `remaining`, `error` |
 | `webasto/set/power` | to the board | `ON` (no limit) or `OFF` |
 | `webasto/set/run` | to the board | start for this many minutes, 1-1440 |
 | `webasto/set/mode` | to the board | `auto` or `manual` |
 | `webasto/set/temp` | to the board | 8-36 °C |
 | `webasto/set/pump` | to the board | 0.8-7 Hz (V2) or 1-6 (V1) |
 
-The `status` and `error` fields are in Polish. `offline` means no contact with either the board or the heater.
+The `status` and `error` fields use the language set on the board. For automations use `state`, which never changes:
+`off`, `startup`, `warming`, `warm_wait`, `pre_run`, `running`, `shutdown`, `shutting`, `cooling`, `unknown`. `offline` means no contact with either the board or the heater.
 
 ## HTTP API
 
@@ -145,24 +144,12 @@ Other paths: `/api/timers`, `/api/history`, `/api/config`, `/api/diag`.
 | Symptom | What to do |
 |---|---|
 | The computer doesn't see the board | Try another USB cable, many only charge. Then install the CH9102 or CP210x driver |
-| "Błąd radia" (radio error) on the screen | Wrong board version or a damaged radio. Note the code |
+| A timer starts the heater at the wrong hour | Set the time zone in Settings → Język / Language |
+| "Radio error" on the screen | Wrong board version or a damaged radio. Note the code |
 | The heater doesn't appear in the list | Get within 3 metres and keep pressing buttons on the remote during the whole search |
-| "Piec nie odpowiada" (heater not responding) | Check the antenna and the heater's power, move closer |
-| "Grzeje" (heating) for minutes while it's still cold | V1 heaters report this during start-up too. Watch whether the heat exchanger temperature rises |
-| Something else | Ustawienia → Diagnostyka → Kopiuj raport (copy report), then open an issue |
-
-## Polish labels
-
-| Polish | English | Polish | English |
-|---|---|---|---|
-| Piec | Heater | Wyłączony | Off |
-| Timery | Timers | Rozruch | Starting |
-| Ustawienia | Settings | Grzeje | Heating |
-| Włącz / Wyłącz | Turn on / Turn off | Wychładzanie | Cooling down |
-| Bez limitu | No limit | Brak łączności | No connection |
-| Termostat | Thermostat | wymiennik | heat exchanger |
-| Stała moc | Fixed power | otoczenie, przy sterowniku | ambient, at the controller |
-| Zapisz | Save | napięcie | voltage |
+| "Heater not responding" | Check the antenna and the heater's power, move closer |
+| "Heating" for minutes while it's still cold | V1 heaters report this during start-up too. Watch whether the heat exchanger temperature rises |
+| Something else | Settings → Diagnostics → Copy report, then open an issue |
 
 ## Building
 
@@ -184,7 +171,7 @@ If PlatformIO's esptool fails with a `get_metavar` error, install `click==8.1.8`
 | `tools/windows` | Windows flasher |
 | `download` | ready-made files to flash |
 
-Radio frame description: [docs/protocol.en.md](docs/protocol.en.md). Code comments are in Polish.
+Changes: [CHANGELOG.md](CHANGELOG.md). Radio frame description: [docs/protocol.en.md](docs/protocol.en.md). Code comments are in Polish.
 
 ## Radio regulations
 

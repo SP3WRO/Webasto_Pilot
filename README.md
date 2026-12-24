@@ -27,6 +27,7 @@ Używasz programu na własną odpowiedzialność.
 - 8 timerów tygodniowych lub jednorazowych.
 - MQTT z automatycznym dodaniem do Home Assistant.
 - Do trzech sieci WiFi, a bez zasięgu własna sieć `Webasto-Pilot`.
+- Panel, ekran, dziennik i MQTT po polsku lub angielsku.
 - Ekran OLED z dużymi wartościami zmienianymi co 3 sekundy.
 - Aktualizacja z panelu, bez kabla.
 - Opcjonalnie: hasło do panelu, limit czasu pracy, wyłączenie przy niskim napięciu.
@@ -58,7 +59,7 @@ Masz piec z protokołem V2? Daj znać w Issues, czy działa, i dołącz raport z
 
 ## Wgranie
 
-Gotowe pliki wersji 1.2.0 (folder [download](download)):
+Gotowe pliki wersji 1.3.0 (folder [download](download)):
 
 - [`webasto-pilot-windows.zip`](https://github.com/SP3WRO/Webasto_Pilot/raw/main/download/webasto-pilot-windows.zip) (Windows)
 - [`webasto-pilot-full.bin`](https://github.com/SP3WRO/Webasto_Pilot/raw/main/download/webasto-pilot-full.bin), pierwsze wgranie kablem
@@ -84,7 +85,9 @@ Ustawienia → System → plik `webasto-pilot-ota.bin`.
 3. Wejdź w Ustawienia → Parowanie pieca i naciśnij **Szukaj pieca**.
 4. Naciskaj co chwilę dowolny przycisk na oryginalnym pilocie, żeby nie zgasł.
 5. Gdy piec pojawi się na liście, naciśnij **To mój**. Oryginalny pilot działa dalej.
-6. W Ustawienia → WiFi wpisz domową sieć. Potem panel jest pod `http://webasto.local`
+6. W Ustawienia → Język / Language sprawdź język i strefę czasową. Nowa płytka bierze je z pierwszego telefonu,
+   który otworzy panel. Od strefy zależą godziny timerów.
+7. W Ustawienia → WiFi wpisz domową sieć. Potem panel jest pod `http://webasto.local`
    albo pod adresem z ekranu płytki.
 
 Bez oryginalnego pilota wybierz „Nie mam pilota, stary sterownik H1-H6” i włącz tryb parowania na sterowniku.
@@ -117,14 +120,15 @@ Włącz w Ustawienia → MQTT i Home Assistant. Domyślny temat to `webasto`.
 | Temat | Kierunek | Treść |
 |---|---|---|
 | `webasto/online` | z płytki | `online` / `offline` |
-| `webasto/state` | z płytki | JSON: `on`, `status`, `mode`, `setpoint`, `ambient`, `case`, `voltage`, `pump`, `remaining`, `error` |
+| `webasto/state` | z płytki | JSON: `on`, `state`, `status`, `mode`, `setpoint`, `ambient`, `case`, `voltage`, `pump`, `remaining`, `error` |
 | `webasto/set/power` | do płytki | `ON` (bez limitu) lub `OFF` |
 | `webasto/set/run` | do płytki | włącz na tyle minut, 1-1440 |
 | `webasto/set/mode` | do płytki | `auto` lub `manual` |
 | `webasto/set/temp` | do płytki | 8-36 °C |
 | `webasto/set/pump` | do płytki | 0.8-7 Hz (V2) albo 1-6 (V1) |
 
-Pole `status` i `error` są po polsku. `offline` oznacza brak łączności z płytką albo z piecem.
+Pola `status` i `error` są w języku ustawionym na płytce. Do automatyzacji używaj pola `state`, które się nie zmienia:
+`off`, `startup`, `warming`, `warm_wait`, `pre_run`, `running`, `shutdown`, `shutting`, `cooling`, `unknown`. `offline` oznacza brak łączności z płytką albo z piecem.
 
 ## HTTP API
 
@@ -142,6 +146,7 @@ Pozostałe adresy: `/api/timers`, `/api/history`, `/api/config`, `/api/diag`.
 | Objaw | Co zrobić |
 |---|---|
 | Komputer nie widzi płytki | Zmień kabel USB, wiele służy tylko do ładowania. Potem zainstaluj sterownik CH9102 albo CP210x |
+| Timer włącza piec o złej godzinie | Ustaw strefę czasową w Ustawienia → Język / Language |
 | „Błąd radia” na ekranie | Zła wersja płytki albo uszkodzone radio. Zanotuj kod |
 | Piec nie pojawia się na liście | Podejdź na 3 metry i naciskaj przyciski na pilocie przez całe szukanie |
 | „Piec nie odpowiada” | Sprawdź antenę i zasilanie pieca, podejdź bliżej |
@@ -168,7 +173,7 @@ Gdy esptool z PlatformIO zgłosi błąd `get_metavar`, zainstaluj `click==8.1.8`
 | `tools/windows` | wgrywarka dla Windows |
 | `download` | gotowe pliki do wgrania |
 
-Opis ramek radiowych: [docs/protokol.md](docs/protokol.md).
+Historia zmian: [CHANGELOG.md](CHANGELOG.md). Opis ramek radiowych: [docs/protokol.md](docs/protokol.md).
 
 ## Przepisy radiowe
 

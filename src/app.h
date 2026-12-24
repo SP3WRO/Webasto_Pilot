@@ -7,7 +7,7 @@
 #include "timers.h"
 #include "radio.h"
 
-#define FW_VERSION "1.2.0"
+#define FW_VERSION "1.3.0"
 
 struct Net { char ssid[33] = ""; char pass[65] = ""; };
 struct Config {
@@ -24,6 +24,7 @@ struct Config {
   uint16_t maxRun = 0;
   bool mqttOn = false; char mqttHost[65] = ""; uint16_t mqttPort = 1883;
   char mqttUser[33] = "", mqttPass[65] = "", mqttTopic[33] = "webasto"; bool ha = true;
+  uint8_t lang = 0; bool langSet = false;   // langSet = false: język wybierze pierwsza przeglądarka
   char tz[48] = "CET-1CEST,M3.5.0,M10.5.0/3";
 };
 

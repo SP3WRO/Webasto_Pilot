@@ -21,6 +21,11 @@ static void run(void*) {
     chk("strona", req("GET", "/", nullptr, nullptr) == 200); chk("bez parowania", req("POST", "/api/cmd", "{\"a\":\"on\",\"min\":1}", &j) == 400);
     chk("blokada bez naglowka", req("POST", "/api/cmd", "{\"a\":\"off\"}", nullptr, false) == 403);
     chk("czas z telefonu", req("POST", "/api/time", "{\"t\":1798000000}", &j) == 200 && timeOk());
+    req("GET", "/api/state", nullptr, &j); chk("nowa plytka bez jezyka", j["langSet"] == false && j["lang"] == "pl");
+    chk("jezyk i strefa", req("POST", "/api/config", "{\"lang\":\"en\",\"tz\":\"EST5EDT,M3.2.0,M11.1.0\"}", &j) == 200);
+    { time_t t = 1798000000; tm a; localtime_r(&t, &a); tm g; gmtime_r(&t, &g); chk("zegar w nowej strefie", (g.tm_hour - a.tm_hour + 24) % 24 == 5); }
+    chk("zla strefa odrzucona", req("POST", "/api/config", "{\"tz\":\"a b;c\"}", &j) == 400);
+    chk("blad po angielsku", req("POST", "/api/cmd", "{\"a\":\"on\"}", &j) == 400 && j["error"] == "Pair the heater first");
     chk("start parowania", req("POST", "/api/pair", "{\"a\":\"start\",\"proto\":2}", &j) == 200);
     chk("sparowany i zweryfikowany", until(90000, [](JsonDocument& s) { return s["pair"]["done"] && s["pair"]["ver"]; }));
     req("GET", "/api/config", nullptr, &j); Serial.printf("freq %u (piec 433951000)\n", j["freq"].as<unsigned>()); chk("adres", j["addr"] == "CA00445B"); chk("czestotliwosc", abs((int)(j["freq"].as<long>() - 433951000)) <= 5000);
@@ -39,6 +44,8 @@ static void run(void*) {
     Serial.printf("KONIEC, bledy: %d\n", bad); vTaskDelete(nullptr);
   }
   p.putInt("ph", 2);
+  req("GET", "/api/config", nullptr, &j); chk("po restarcie: jezyk i strefa", j["lang"] == "en" && j["tz"] == "EST5EDT,M3.2.0,M11.1.0");
+  chk("stan po angielsku", until(15000, [](JsonDocument& s) { return s["st"]["name"] == "Heating" && s["st"]["code"] == "running"; }));
   chk("po restarcie: sparowany, grzeje, licznik jest", until(20000, [](JsonDocument& s) { return s["paired"] && s["st"]["on"] && s["remain"].as<int>() > 0; }));
   chk("piec sam sie wylaczyl po czasie", until(150000, [](JsonDocument& s) { return s["st"] && !s["st"]["on"] && s["remain"] == 0; }));
   req("POST", "/api/config", "{\"admin\":\"tajne\"}", &j); delay(300);
