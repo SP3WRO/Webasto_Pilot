@@ -58,11 +58,15 @@ Masz piec z protokołem V2? Daj znać w Issues, czy działa, i dołącz raport z
 
 ## Wgranie
 
-Gotowe pliki są w zakładce [Releases](../../releases).
+Gotowe pliki wersji 1.2.0 (folder [download](download)):
+
+- [`webasto-pilot-windows.zip`](https://github.com/SP3WRO/Webasto_Pilot/raw/main/download/webasto-pilot-windows.zip) (Windows)
+- [`webasto-pilot-full.bin`](https://github.com/SP3WRO/Webasto_Pilot/raw/main/download/webasto-pilot-full.bin), pierwsze wgranie kablem
+- [`webasto-pilot-ota.bin`](https://github.com/SP3WRO/Webasto_Pilot/raw/main/download/webasto-pilot-ota.bin), aktualizacja z panelu
 
 ### Windows, najprościej
 
-1. Pobierz i **rozpakuj** `webasto-pilot-windows.zip`.
+1. Pobierz i **rozpakuj** [`webasto-pilot-windows.zip`](https://github.com/SP3WRO/Webasto_Pilot/raw/main/download/webasto-pilot-windows.zip).
 2. Uruchom `WGRAJ.bat` i rób to, co wyświetla. Program sam znajdzie płytkę po podłączeniu.
 
 ### Dowolny system
@@ -162,6 +166,7 @@ Gdy esptool z PlatformIO zgłosi błąd `get_metavar`, zainstaluj `click==8.1.8`
 | `web` | panel, pakowany do firmware podczas kompilacji |
 | `test` | testy i ramki w formacie z prawdziwych pieców |
 | `tools/windows` | wgrywarka dla Windows |
+| `download` | gotowe pliki do wgrania |
 
 Opis ramek radiowych: [docs/protokol.md](docs/protokol.md).
 

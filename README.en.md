@@ -60,11 +60,15 @@ Do you have a V2 heater? Please open an issue to say whether it works, and attac
 
 ## Flashing
 
-Ready-made files are on the [Releases](../../releases) page.
+Ready-made files for version 1.2.0 (folder [download](download)):
+
+- [`webasto-pilot-windows.zip`](https://github.com/SP3WRO/Webasto_Pilot/raw/main/download/webasto-pilot-windows.zip) (Windows)
+- [`webasto-pilot-full.bin`](https://github.com/SP3WRO/Webasto_Pilot/raw/main/download/webasto-pilot-full.bin), first flash over USB
+- [`webasto-pilot-ota.bin`](https://github.com/SP3WRO/Webasto_Pilot/raw/main/download/webasto-pilot-ota.bin), update from the panel
 
 ### Windows, the easy way
 
-1. Download and **extract** `webasto-pilot-windows.zip`.
+1. Download and **extract** [`webasto-pilot-windows.zip`](https://github.com/SP3WRO/Webasto_Pilot/raw/main/download/webasto-pilot-windows.zip).
 2. Run `WGRAJ.bat`. Its messages are in Polish. The steps are: unplug the board and attach the antenna, press Enter, plug the board in.
    It finds the board by itself and shows `GOTOWE!` when it is done.
 
@@ -178,6 +182,7 @@ If PlatformIO's esptool fails with a `get_metavar` error, install `click==8.1.8`
 | `web` | the panel, packed into the firmware at build time |
 | `test` | tests, with frames in the format used by real heaters |
 | `tools/windows` | Windows flasher |
+| `download` | ready-made files to flash |
 
 Radio frame description: [docs/protocol.en.md](docs/protocol.en.md). Code comments are in Polish.
 

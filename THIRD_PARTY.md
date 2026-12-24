@@ -12,5 +12,5 @@ Biblioteki pobiera PlatformIO, nie ma ich w tym repozytorium. / PlatformIO downl
 | [ESPAsyncWebServer](https://github.com/ESP32Async/ESPAsyncWebServer), [AsyncTCP](https://github.com/ESP32Async/AsyncTCP) | LGPL-3.0 |
 | [Arduino-ESP32](https://github.com/espressif/arduino-esp32) | LGPL-2.1 |
 
-Paczka dla Windows w Releases zawiera niezmieniony [esptool v4.8.1](https://github.com/espressif/esptool/tree/v4.8.1) (GPL-2.0-or-later), kod źródłowy pod tym adresem.
-/ The Windows package in Releases contains unmodified [esptool v4.8.1](https://github.com/espressif/esptool/tree/v4.8.1) (GPL-2.0-or-later), source code at that address.
+Paczka dla Windows w folderze `download` zawiera niezmieniony [esptool v4.8.1](https://github.com/espressif/esptool/tree/v4.8.1) (GPL-2.0-or-later), kod źródłowy pod tym adresem.
+/ The Windows package in `download` contains unmodified [esptool v4.8.1](https://github.com/espressif/esptool/tree/v4.8.1) (GPL-2.0-or-later), source code at that address.

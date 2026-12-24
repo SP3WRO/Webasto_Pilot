@@ -1,0 +1,3 @@
+9a64aa31f19ba26206b1421a1480921b8047f9587729ddf49e7977968ad8b5cb  webasto-pilot-full.bin
+32dba2ecafdec30e0ee75d1df54b5fc55a32323b5d0252ff346e18669f8c487f  webasto-pilot-ota.bin
+47019b79fc8619e9796faf856dc8918864041cf062c75f8f20e9300ed9bc82f9  webasto-pilot-windows.zip
