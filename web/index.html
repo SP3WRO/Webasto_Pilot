@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Webasto</title><link rel="manifest" href="/manifest.json"><link rel="icon" href="/icon.svg"><meta name="theme-color" content="#14181b">
+<style>
+:root{color-scheme:dark;--bg:#14181b;--card:#1e2428;--in:#2a3238;--tx:#eef1f0;--mu:#a3afb3;--ln:#353f45;--hot:#ff8a3d;--hot-tx:#241001;--cold:#86c5e6;--ok:#7fd1a0;--bad:#ff7b6e;--bad-bg:#3b201f}
+@media(prefers-color-scheme:light){:root{color-scheme:light;--bg:#edf0ef;--card:#fff;--in:#e6ebea;--tx:#161c1f;--mu:#56646a;--ln:#d0d8d8;--hot:#c4500c;--hot-tx:#fff;--cold:#1d6f99;--ok:#1d7a47;--bad:#b3261e;--bad-bg:#fbe5e2}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:480px;margin:0 auto;padding:14px 16px calc(92px + env(safe-area-inset-bottom))}
+h2{font-size:19px;margin:22px 0 10px;font-weight:650}h2:first-child{margin-top:4px}h3{font-size:16px;margin:0 0 10px}
+p{margin:0 0 10px}.mu{color:var(--mu)}.sm{font-size:14px}
+.card{background:var(--card);border-radius:16px;padding:16px;margin-bottom:12px}
+button,input,select{font:inherit;color:inherit}
+button{border:0;border-radius:12px;background:var(--in);min-height:46px;padding:10px 16px;cursor:pointer;font-weight:600}
+button:disabled{opacity:.45;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--cold);outline-offset:2px}
+.pri{background:var(--hot);color:var(--hot-tx)}.dan{background:var(--bad-bg);color:var(--bad)}.wide{width:100%}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--mu);margin-bottom:10px;min-height:22px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--mu);margin-right:7px}.dot.g{background:var(--ok)}.dot.b{background:var(--bad)}
+.hero{padding:20px 18px 18px}
+.state{font-size:30px;font-weight:700;line-height:1.15;letter-spacing:-.01em}.hero.on .state{color:var(--hot)}
+.temps{display:flex;gap:28px;margin:18px 0 4px}.temps b{display:block;font-size:40px;line-height:1;font-weight:650;letter-spacing:-.02em}.temps span{font-size:14px;color:var(--mu)}
+.heat{height:8px;border-radius:4px;background:var(--in);margin:16px 0 6px;overflow:hidden}.heat i{display:block;height:100%;width:0;border-radius:4px;background:var(--hot);transition:width .6s}
+.row{display:flex;gap:8px;align-items:center}.row>*{min-width:0}.sp{justify-content:space-between}
+.chips{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:10px}.chips button{padding:8px 2px;font-size:14px}
+[aria-pressed=true]{background:var(--tx);color:var(--bg)}
+.big{min-height:58px;font-size:18px;border-radius:14px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:14px}
+.step{display:grid;grid-template-columns:64px 1fr 64px;align-items:center;text-align:center}.step button{min-height:60px;font-size:28px;padding:0;line-height:1}.step b{font-size:34px;font-weight:650;display:block;line-height:1.1}
+.msg{background:var(--bad-bg);color:var(--bad);border-radius:12px;padding:12px 14px;margin-bottom:12px;display:flex;justify-content:space-between;gap:10px;align-items:center}.msg button{background:none;min-height:0;padding:4px;color:inherit;text-decoration:underline;font-size:14px}
+label{display:block;font-size:14px;color:var(--mu);margin:0 0 12px}label>input,label>select{display:block;width:100%;margin-top:4px;color:var(--tx)}
+input:not([type=checkbox]):not([type=range]),select{background:var(--in);border:1px solid var(--ln);border-radius:10px;padding:10px 12px;min-height:46px;font-size:16px}
+.ck{display:flex;gap:10px;align-items:center;color:var(--tx);font-size:16px}.ck input{width:22px;height:22px;accent-color:var(--hot);margin:0;flex:none}
+details{background:var(--card);border-radius:16px;margin-bottom:10px}summary{padding:15px 16px;cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:12px;border-radius:16px}summary::-webkit-details-marker{display:none}summary span{color:var(--mu);font-weight:400;text-align:right;font-size:14px;align-self:center}details>div{padding:2px 16px 16px}
+nav{position:fixed;inset:auto 0 0;background:var(--card);border-top:1px solid var(--ln);padding:6px 10px calc(6px + env(safe-area-inset-bottom))}nav div{max-width:480px;margin:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}nav button{background:none;color:var(--mu);min-height:48px}nav button[aria-current=page]{background:var(--in);color:var(--tx)}
+.tm{display:flex;justify-content:space-between;align-items:center;gap:12px}.tm .t{font-size:30px;font-weight:650;line-height:1.1}.tm.off .t{color:var(--mu)}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:4px 0 12px}.days button{padding:0;font-size:14px;min-height:42px}
+.sw{width:54px;height:32px;min-height:0;border-radius:16px;padding:3px;flex:none;background:var(--ln)}.sw::after{content:"";display:block;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .15s}.sw[aria-checked=true]{background:var(--hot)}.sw[aria-checked=true]::after{transform:translateX(22px)}
+.ch{display:grid;grid-template-columns:104px 1fr;gap:12px;align-items:center;padding:8px 0}.ch svg{width:100%;height:46px;display:block}.ch b{display:block;font-size:19px;line-height:1.2}.ch span{font-size:14px;color:var(--mu)}
+.bar{height:10px;border-radius:5px;background:var(--in);overflow:hidden;margin:12px 0}.bar i{display:block;height:100%;background:var(--cold);width:0;transition:width .3s}
+pre{font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-all;background:var(--in);border-radius:10px;padding:10px;margin:0 0 10px;max-height:300px;overflow:auto}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));max-width:448px;margin:auto;background:var(--tx);color:var(--bg);border-radius:12px;padding:12px 16px;font-weight:600;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none}#toast.s{opacity:1;transform:none}
+ol{margin:0 0 14px;padding-left:20px}li{margin-bottom:6px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><main>
+<div class="top"><div><i class="dot" id="dot"></i><span id="link">Łączę…</span></div><span id="clock"></span></div>
+<div class="msg" id="msg" role="alert" hidden><span></span><button data-ack>Zamknij</button></div>
+
+<section id="p-heat">
+ <div class="card" id="nopair" hidden><h2>Sparuj piec</h2><p>Płytka nie zna jeszcze Twojego pieca. Stań blisko niego, najlepiej do 3 metrów.</p><button class="pri wide big" data-go="set" data-open="d-pair">Przejdź do parowania</button></div>
+ <div id="ctl" hidden>
+  <div class="card hero" id="hero">
+   <div class="state" id="state" aria-live="polite">…</div><div class="mu" id="sub"></div>
+   <div class="temps"><div><b id="amb">–</b><span>przy sterowniku</span></div><div><b id="case">–</b><span>wymiennik</span></div></div>
+   <div class="heat"><i id="heat"></i></div>
+   <div class="row sp sm mu"><span id="volt"></span><span id="pumpv"></span></div>
+  </div>
+  <div class="card" id="offbox">
+   <div class="chips" id="dur" role="group" aria-label="Czas grzania"></div>
+   <button class="pri wide big" id="on">Włącz</button>
+  </div>
+  <div class="card" id="onbox" hidden>
+   <div id="remrow"><div class="row sp"><b id="rem"></b><span class="mu sm" id="remat"></span></div><div class="row" style="margin:12px 0 8px"><button id="plus" style="flex:1">+30 min</button><button id="nolim" style="flex:1">Bez limitu</button></div></div>
+   <button class="dan wide big" id="off">Wyłącz</button>
+  </div>
+  <div class="card">
+   <div class="seg" role="group" aria-label="Tryb pracy"><button id="m-auto">Termostat</button><button id="m-man">Stała moc</button></div>
+   <div class="step"><button id="dn" aria-label="Mniej">−</button><div><b id="val">–</b><span class="mu sm" id="valn"></span></div><button id="upb" aria-label="Więcej">+</button></div>
+  </div>
+  <div class="card" id="hist" hidden><h3>Ostatnie godziny</h3><div id="charts"></div></div>
+ </div>
+</section>
+
+<section id="p-tim" hidden><h2>Timery</h2><p class="mu" id="tinfo"></p><div id="tlist"></div><button class="wide" id="tadd">Dodaj timer</button></section>
+
+<section id="p-set" hidden><h2>Ustawienia</h2>
+ <details id="d-pair"><summary>Parowanie pieca<span id="s-pair"></span></summary><div>
+  <div id="pidle">
+   <label>Sposób parowania<select id="proto"><option value="0">Mam oryginalny pilot (zalecane)</option><option value="1">Nie mam pilota, stary sterownik H1-H6</option></select></label>
+   <ol class="sm" id="psteps"></ol>
+   <button class="pri wide" id="pgo">Szukaj pieca</button>
+   <div class="row" style="margin-top:8px" id="ptools"><button id="ptune" style="flex:1">Dostrój</button><button id="pforget" style="flex:1">Zapomnij piec</button></div>
+   <p id="pres" class="sm" style="margin:12px 0 0"></p>
+   <details style="margin:12px 0 0;background:var(--in)"><summary>Wpisz adres ręcznie</summary><div><label>Adres (hex)<input id="paddr" placeholder="CA00445B" maxlength="8" autocapitalize="characters"></label><label>Protokół<select id="pmp"><option value="1">V1</option><option value="2">V2</option></select></label><label>Częstotliwość [MHz]<input id="pfreq" inputmode="decimal" value="433.937"></label><button class="wide" id="pman" style="background:var(--card)">Zapisz</button></div></details>
+  </div>
+  <div id="pact" hidden><b id="pst"></b><div class="bar"><i id="ppct"></i></div><p class="sm mu" id="phint"></p><div id="plist"></div><button class="wide" id="pstop">Przerwij</button></div>
+ </div></details>
+ <details><summary>WiFi<span id="s-wifi"></span></summary><div>
+  <p class="sm mu">Do trzech sieci, np. dom i hotspot w telefonie. Gdy żadnej nie ma w zasięgu, płytka włącza własną sieć Webasto-Pilot.</p>
+  <div id="nets"></div><label class="ck"><input type="checkbox" id="apa">Własna sieć zawsze włączona</label><label>Hasło własnej sieci<input id="app" minlength="8" maxlength="16"></label><label>Nazwa w sieci<input id="host" maxlength="24"></label><button class="pri wide" id="wsave">Zapisz i połącz</button></div></details>
+ <details><summary>Bezpieczeństwo pieca</summary><div>
+  <label>Maksymalny czas pracy [min], 0 = bez limitu<input id="maxr" type="number" min="0" max="1440"></label>
+  <label>Wyłącz przy napięciu poniżej [V], 0 = nie pilnuj<input id="lowv" type="number" step="0.1" min="0" max="30"></label>
+  <label>Timer nie startuje poniżej [V], 0 = nie pilnuj<input id="msv" type="number" step="0.1" min="0" max="30"></label><button class="pri wide" id="ssave">Zapisz</button></div></details>
+ <details><summary>MQTT i Home Assistant<span id="s-mq"></span></summary><div>
+  <label class="ck"><input type="checkbox" id="mqon">Włączone</label><label>Adres brokera<input id="mqh"></label><label>Port<input id="mqp" type="number"></label><label>Użytkownik<input id="mqu" autocomplete="off"></label><label>Hasło<input id="mqpw" type="password" autocomplete="new-password"></label><label>Temat<input id="mqt"></label><label class="ck"><input type="checkbox" id="mqha">Dodaj automatycznie do Home Assistant</label><button class="pri wide" id="msave">Zapisz</button></div></details>
+ <details><summary>Hasło do panelu<span id="s-adm"></span></summary><div><p class="sm mu">Bez hasła każdy w Twojej sieci WiFi może włączyć piec. Login to „admin”.</p><label>Nowe hasło, puste = bez hasła<input id="adm" type="password" maxlength="32" autocomplete="new-password"></label><button class="pri wide" id="asave">Zapisz</button></div></details>
+ <details id="d-diag"><summary>Diagnostyka<span id="s-rad"></span></summary><div>
+  <label>Moc nadajnika [dBm], 2-17<input id="dbm" type="number" min="2" max="17"></label><button class="wide" id="dsave" style="margin-bottom:14px">Zapisz moc</button>
+  <h3>Dziennik</h3><pre id="log"></pre><h3>Odebrane ramki</h3><pre id="raw"></pre><button class="wide" id="dcopy">Kopiuj raport</button></div></details>
+ <details><summary>System<span id="s-fw"></span></summary><div>
+  <label>Plik webasto-pilot-ota.bin<input type="file" id="fw" accept=".bin"></label><div class="bar" id="fwbar" hidden><i></i></div><button class="wide" id="fwgo" style="margin-bottom:8px">Aktualizuj</button><button class="wide" id="reb" style="margin-bottom:8px">Uruchom ponownie</button><button class="dan wide" id="fac">Przywróć ustawienia fabryczne</button></div></details>
+</section>
+</main>
+<nav aria-label="Widoki"><div><button data-go="heat" aria-current="page">Piec</button><button data-go="tim">Timery</button><button data-go="set">Ustawienia</button></div></nav>
+<div id="toast" role="status"></div>
+<script>
+const $=i=>document.getElementById(i),D=["Pn","Wt","Śr","Cz","Pt","So","Nd"];
+let S={},C=null,T=[],dur=60,want=null,wantT=0,fails=0,openT=-1,skew=0;
+try{const v=+localStorage.dur;if(v>=0&&localStorage.dur!=null)dur=v}catch(e){}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pad=n=>String(n).padStart(2,"0"),hm=m=>pad(m/60|0)+":"+pad(m%60),fx=(v,d)=>v==null?"–":Number(v).toFixed(d).replace(".",",");
+const durT=m=>m==0?"bez limitu":m<60?m+" min":(m/60|0)+" h"+(m%60?" "+m%60+" min":"");
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("s");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("s"),2800)}
+async function api(p,b){const c=new AbortController,k=setTimeout(()=>c.abort(),6000);try{const r=await fetch("/api/"+p,b?{method:"POST",headers:{"Content-Type":"application/json","X-Webasto":"1"},body:JSON.stringify(b),signal:c.signal}:{signal:c.signal,cache:"no-store"});const j=await r.json();if(!r.ok)throw Error(j.error||"Błąd "+r.status);return j}catch(e){throw e.name=="AbortError"||e instanceof TypeError?Error("Brak połączenia z płytką"):e}finally{clearTimeout(k)}}
+async function send(p,b,okm){try{await api(p,b);okm&&toast(okm);setTimeout(tick,250);return true}catch(e){toast(e.message);return false}}
+const cmd=(a,x,m)=>send("cmd",{a,...x},m);
+
+function go(v,open){for(const s of["heat","tim","set"])$("p-"+s).hidden=s!=v;document.querySelectorAll("nav button").forEach(b=>b.dataset.go==v?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));scrollTo(0,0);if(v=="set")loadCfg();if(v=="tim")loadTim();if(open)$(open).open=true}
+document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g)go(g.dataset.go,g.dataset.open);if(e.target.closest("[data-ack]"))cmd("ack")});
+
+const DUR=[30,60,120,240,0];
+$("dur").innerHTML=DUR.map(m=>`<button data-m="${m}">${m==0?"∞":m<60?m+" min":m/60+" h"}</button>`).join("");$("dur").lastChild.setAttribute("aria-label","Bez limitu czasu");
+$("dur").onclick=e=>{const b=e.target.closest("button");if(!b)return;dur=+b.dataset.m;try{localStorage.dur=dur}catch(e){}draw()};
+$("on").onclick=()=>S.goal==1?cmd("off"):cmd("on",{min:dur});
+$("off").onclick=()=>cmd("off");
+$("plus").onclick=()=>cmd("run",{min:Math.min(1440,Math.ceil(S.remain/60)+30)},"Przedłużono o 30 min");
+$("nolim").onclick=()=>cmd("run",{min:S.remain?0:60});
+$("m-auto").onclick=()=>{want=null;cmd("mode",{auto:true})};$("m-man").onclick=()=>{want=null;cmd("mode",{auto:false})};
+function step(d){const s=S.st||{};if(s.set==null)return;const v1=S.proto==1,a=s.auto;let v=want??(a?s.set:s.pump);v=a?Math.min(36,Math.max(8,v+d)):v1?Math.min(6,Math.max(1,v+d)):Math.min(7,Math.max(.8,Math.round((v+d*.1)*10)/10));want=v;wantT=Date.now();draw();clearTimeout(step.t);step.t=setTimeout(()=>{wantT=Date.now();cmd(a?"temp":"pump",{v}).then(o=>{if(!o)want=null})},900)}
+$("dn").onclick=()=>step(-1);$("upb").onclick=()=>step(1);
+
+function draw(){
+ const s=S.st,L=S.link,on=s&&s.on&&L,v1=S.proto==1;
+ $("nopair").hidden=!!S.paired;$("ctl").hidden=!S.paired;
+ $("dot").className="dot "+(fails>2?"b":!S.paired?"":L?"g":"b");
+ $("link").textContent=fails>2?"Brak połączenia z płytką":!S.paired?"Niesparowany":L?`Piec w zasięgu, ${s.rssi} dBm`:s?"Piec nie odpowiada":"Szukam pieca…";
+ const n=S.time?new Date(S.time*1e3):null;$("clock").textContent=n?pad(n.getHours())+":"+pad(n.getMinutes()):"";
+ const m=S.radio&&!S.radio.ok?`Radio w płytce nie działa (kod ${S.radio.code})`:s&&s.err&&L?`${s.errTxt} (kod ${s.err})`:S.msg||"";
+ $("msg").hidden=!m;$("msg").firstChild.textContent=m;$("msg").lastChild.hidden=!S.msg||m!=S.msg;
+ if(!S.paired)return pair();
+ $("hero").classList.toggle("on",!!on);
+ $("state").textContent=!s?"Czekam na piec":!L?"Brak łączności":S.cool?"Czeka na start":S.goal==1&&!on?"Włączam…":S.goal==0&&on?"Wyłączam…":s.name;
+ $("sub").textContent=!s?"Pierwsza odpowiedź może potrwać do minuty.":!L?`Ostatnio: ${s.name}, ${s.age<90?s.age+" s":Math.round(s.age/60)+" min"} temu`:S.cool?"Piec musi się najpierw wychłodzić.":s.stopping?"Nie odłączaj zasilania, dopóki piec się chłodzi.":"";
+ const o=s||{};$("amb").textContent=o.amb==null?"–":o.amb+"°";$("case").textContent=o.case==null?"–":o.case+"°";$("heat").style.width=Math.min(100,(o.case||0)/2.5)+"%";
+ $("volt").textContent=o.volt==null?"":"Zasilanie "+fx(o.volt,1)+" V";$("pumpv").textContent=o.pump==null||(v1&&o.auto)?"":v1?"Moc H"+o.pump:"Pompa "+fx(o.pump,1)+" Hz";
+ $("offbox").hidden=!!on||S.goal==0;$("onbox").hidden=!(on||S.goal==0||(s&&!L));
+ $("on").textContent=S.goal==1?"Anuluj włączanie":dur?"Włącz na "+durT(dur):"Włącz bez limitu";$("on").classList.toggle("pri",S.goal!=1);
+ for(const b of $("dur").children){b.setAttribute("aria-pressed",+b.dataset.m==dur);b.disabled=S.goal==1}
+ $("off").textContent=S.goal==0?"Wyłączam…":"Wyłącz";$("off").disabled=S.goal==0;
+ $("remrow").hidden=!on;const r=S.remain;$("rem").textContent=r?"Zostało "+durT(Math.ceil(r/60)):"Bez limitu czasu";$("remat").textContent=r&&n?"do "+(d=>pad(d.getHours())+":"+pad(d.getMinutes()))(new Date(S.time*1e3+r*1e3)):"";$("plus").hidden=!r;$("nolim").textContent=r?"Bez limitu":"Ustaw 1 h";
+ const a=o.auto;$("m-auto").setAttribute("aria-pressed",a===true);$("m-man").setAttribute("aria-pressed",a===false);
+ const cur=a?o.set:o.pump;if(want!=null&&(Math.abs(cur-want)<.06||(Date.now()-wantT>4000&&!S.busy)))want=null;
+ const v=want??cur;$("val").textContent=v==null?"–":a?v+"°C":v1?"H"+v:fx(v,1)+" Hz";$("valn").textContent=v==null?"":want!=null?"ustawiam…":a?"temperatura zadana":v1?"stopień mocy":"tempo pompy paliwa";
+ $("dn").disabled=$("upb").disabled=v==null||!L;$("m-auto").disabled=$("m-man").disabled=!L;
+ pair();
+}
+function pair(){
+ const p=S.pair||{},v1=$("proto").value==1;$("pidle").hidden=p.active;$("pact").hidden=!p.active;
+ $("s-pair").textContent=S.paired?"sparowany":"brak";$("ptools").hidden=!S.paired;$("ptune").hidden=S.proto==1;
+ if(p.active){$("pst").textContent=p.stage==2?"Sprawdzam łączność":"Szukam pieca";$("ppct").style.width=p.pct+"%";$("phint").textContent=p.stage==2?"Sprawdzam, czy piec odpowiada.":"Naciskaj co chwilę przycisk na oryginalnym pilocie. Bez pilota przytrzymaj przycisk parowania na sterowniku.";
+  $("plist").innerHTML=(p.list||[]).map(c=>`<div class="row sp" style="margin-bottom:8px"><div><b>${c.addr}</b><div class="sm mu">${["piec","pilot","piec, parowanie"][c.kind]}, ${c.rssi} dBm, ${(c.freq/1e6).toFixed(3).replace(".",",")} MHz</div></div><button data-pick="${c.addr}">To mój</button></div>`).join("")}
+ else $("pres").textContent=!p.done?"":!p.ok?"Nie udało się. Podejdź bliżej i spróbuj jeszcze raz.":p.ver?"Gotowe, piec odpowiada.":"Zapisano adres, ale piec jeszcze nie odpowiedział. Podejdź bliżej i zajrzyj do zakładki Piec.";
+}
+$("proto").onchange=()=>{$("psteps").innerHTML=($("proto").value==1?["Wejdź na sterowniku w tryb parowania pilota.","Naciśnij Szukaj pieca."]:["Podłącz piec do zasilania i naciśnij Szukaj pieca.","Naciskaj co chwilę dowolny przycisk na oryginalnym pilocie, żeby nie zgasł.","Gdy piec pojawi się na liście, naciśnij To mój."]).map(x=>`<li>${x}</li>`).join("")};$("proto").onchange();
+$("pgo").onclick=()=>send("pair",{a:"start",proto:+$("proto").value});$("ptune").onclick=()=>send("pair",{a:"tune"});$("pstop").onclick=()=>send("pair",{a:"cancel"});
+$("pforget").onclick=()=>confirm("Zapomnieć sparowany piec?")&&send("pair",{a:"forget"},"Usunięto");
+$("plist").onclick=e=>{const a=e.target.dataset.pick;a&&send("pair",{a:"pick",addr:a})};
+$("pman").onclick=()=>send("pair",{a:"manual",addr:$("paddr").value.trim(),freq:Math.round(parseFloat($("pfreq").value.replace(",","."))*1e6),proto:+$("pmp").value},"Zapisano");
+
+async function tick(){clearTimeout(tick.t);try{S=await api("state");fails=0;const now=Date.now()/1e3|0;if(!S.time||Math.abs(S.time-now)>30){if(!tick.s||Date.now()-tick.s>6e4){tick.s=Date.now();api("time",{t:now}).catch(()=>{})}}}catch(e){fails++}draw();sums();tick.t=setTimeout(tick,document.hidden?15000:S.pair&&S.pair.active?700:1500)}
+document.addEventListener("visibilitychange",()=>!document.hidden&&tick());
+async function hist(){try{const h=await api("history");$("hist").hidden=h.length<3;if(h.length<3)return;
+ const L=h.length,mk=(i,k,n,u,d,col)=>{const v=h.map(x=>x[i]/k);let a=Math.min(...v),b=Math.max(...v);const lo=a,hi=b;if(b-a<(d?1:4)){const c=(a+b)/2,q=d?.5:2;a=c-q;b=c+q}const pts=v.map((y,x)=>(x/(L-1)*200).toFixed(1)+","+(43-(y-a)/(b-a)*40).toFixed(1)).join(" ");return `<div class="ch"><div><b>${fx(v[L-1],d)} ${u}</b><span>${n}</span></div><div><svg viewBox="0 0 200 46" preserveAspectRatio="none" role="img" aria-label="${n}: od ${fx(lo,d)} do ${fx(hi,d)} ${u}"><polyline points="${pts}" fill="none" stroke="var(--${col})" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg><span>od ${fx(lo,d)} do ${fx(hi,d)} ${u}</span></div></div>`};
+ $("charts").innerHTML=mk(1,1,"wymiennik","°C",0,"hot")+mk(0,1,"otoczenie","°C",0,"cold")+mk(2,10,"napięcie","V",1,"ok")+`<div class="sm mu" style="text-align:right">ostatnie ${durT(L)}</div>`}catch(e){}}
+setInterval(()=>!document.hidden&&hist(),60000);
+
+async function loadTim(){try{T=await api("timers");openT=-1;drawTim()}catch(e){toast(e.message)}}
+function dayT(d){return d==0?"raz":d==127?"codziennie":d==31?"Pn-Pt":d==96?"weekend":D.filter((_,i)=>d>>i&1).join(" ")}
+function drawTim(){
+ $("tinfo").textContent=!S.time?"Płytka nie zna jeszcze godziny. Pobierze ją z internetu albo z tego telefonu.":T.length?"":"Ustaw, kiedy piec ma się sam włączyć.";
+ $("tadd").hidden=T.length>=8||openT>=0;
+ $("tlist").innerHTML=T.map((t,i)=>i!=openT?`<div class="card tm ${t.en?"":"off"}"><button data-ed="${i}" style="background:none;text-align:left;padding:0;flex:1;font-weight:400"><div class="t">${hm(t.start)}</div><div class="sm mu">${dayT(t.days)}, ${durT(t.run)}${t.mode==1?", "+t.value+"°C":t.mode==2?", "+(S.proto==1?"H"+t.value:fx(t.value,1)+" Hz"):""}</div></button><button class="sw" role="switch" aria-checked="${!!t.en}" aria-label="Timer ${hm(t.start)}" data-sw="${i}"></button></div>`:
+ `<div class="card"><label>Godzina startu<input type="time" id="e-s" value="${hm(t.start)}"></label><div class="sm mu">Dni, brak zaznaczenia = jeden raz</div><div class="days">${D.map((d,k)=>`<button data-d="${k}" aria-pressed="${!!(t.days>>k&1)}">${d}</button>`).join("")}</div>
+ <label>Czas grzania<select id="e-r">${[15,30,45,60,90,120,180,240,360,480,0].concat([15,30,45,60,90,120,180,240,360,480,0].includes(t.run)?[]:[t.run]).map(m=>`<option value="${m}" ${m==t.run?"selected":""}>${durT(m)}</option>`).join("")}</select></label>
+ <label>Tryb<select id="e-m"><option value="0">jak ostatnio na piecu</option><option value="1" ${t.mode==1?"selected":""}>termostat</option><option value="2" ${t.mode==2?"selected":""}>stała moc</option></select></label>
+ <label id="e-vl" ${t.mode?"":"hidden"}><span>${t.mode==1?"Temperatura [°C]":S.proto==1?"Stopień H1-H6":"Pompa [Hz]"}</span><input id="e-v" type="number" step="${t.mode==2&&S.proto!=1?.1:1}" value="${t.value}"></label>
+ <div class="row"><button class="pri" id="e-ok" style="flex:1">Zapisz</button><button class="dan" id="e-del">Usuń</button></div></div>`).join("")}
+function rd(){const t=T[openT];if(!t||!$("e-s"))return;const[h,m]=$("e-s").value.split(":");t.start=(+h||0)*60+(+m||0);t.run=+$("e-r").value;const md=+$("e-m").value;if(md!=t.mode)t.value=md==1?20:S.proto==1?3:2;else if(md)t.value=+$("e-v").value;t.mode=md}
+const saveT=m=>send("timers",{timers:T},m);
+$("tlist").onclick=e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+ if(d.sw!=null){const t=T[d.sw];t.en=!t.en;saveT(t.en?"Timer włączony":"Timer wyłączony");drawTim()}
+ else if(d.ed!=null){rd();openT=+d.ed;drawTim()}
+ else if(d.d!=null){rd();T[openT].days^=1<<d.d;drawTim()}
+ else if(b.id=="e-ok"){rd();const t=T[openT];if(t.mode==1&&!(t.value>=8&&t.value<=36))return toast("Temperatura od 8 do 36°C");if(t.mode==2&&!(S.proto==1?t.value>=1&&t.value<=6:t.value>=.8&&t.value<=7))return toast(S.proto==1?"Stopień od 1 do 6":"Pompa od 0,8 do 7 Hz");openT=-1;T.sort((a,b)=>a.start-b.start);saveT("Zapisano");drawTim()}
+ else if(b.id=="e-del"){T.splice(openT,1);openT=-1;saveT("Usunięto");drawTim()}};
+$("tlist").onchange=e=>{if(e.target.id=="e-m"){rd();drawTim()}};
+$("tadd").onclick=()=>{T.push({en:true,days:31,start:390,run:60,mode:0,value:0});openT=T.length-1;drawTim()};
+
+async function loadCfg(){try{C=await api("config")}catch(e){return toast(e.message)}
+ $("nets").innerHTML=C.nets.map((n,i)=>`<label>Sieć ${i+1}<input data-n="${i}" value="${esc(n.ssid)}" maxlength="32" placeholder="nazwa" autocapitalize="none"></label><label>Hasło sieci ${i+1}<input data-p="${i}" type="password" maxlength="64" placeholder="${n.has?"zapisane":""}" autocomplete="new-password"></label>`).join("");
+ $("apa").checked=C.apAlways;$("app").value=C.apPass;$("host").value=C.host;$("maxr").value=C.maxRun;$("lowv").value=C.lowV;$("msv").value=C.minStartV;$("dbm").value=C.dbm;if(C.addr){$("paddr").value=C.addr;$("pfreq").value=(C.freq/1e6).toFixed(3);$("pmp").value=C.proto}
+ const m=C.mqtt;$("mqon").checked=m.on;$("mqh").value=m.host;$("mqp").value=m.port;$("mqu").value=m.user;$("mqpw").placeholder=m.has?"zapisane":"";$("mqt").value=m.topic;$("mqha").checked=m.ha;$("s-adm").textContent=C.hasAdmin?"ustawione":"brak";sums()}
+function sums(){const w=S.net||{};$("s-wifi").textContent=w.sta?w.ip:w.ap?"własna sieć":"";$("s-mq").textContent=["wyłączone","łączę…","połączono"][S.mqtt]||"";$("s-fw").textContent=S.fw?"wersja "+S.fw:"";$("s-rad").textContent=S.radio?S.radio.ok?S.radio.good+" ramek":"błąd radia":""}
+$("wsave").onclick=async()=>{const nets=[0,1,2].map(i=>({ssid:document.querySelector(`[data-n="${i}"]`).value.trim(),pass:document.querySelector(`[data-p="${i}"]`).value}));if(await send("config",{nets,apAlways:$("apa").checked,apPass:$("app").value,host:$("host").value.trim()}))toast(`Łączę. Potem wejdź na ${$("host").value||"webasto"}.local`)};
+const num=i=>parseFloat($(i).value)||0;
+$("ssave").onclick=()=>send("config",{maxRun:num("maxr"),lowV:num("lowv"),minStartV:num("msv")},"Zapisano");
+$("msave").onclick=()=>send("config",{mqtt:{on:$("mqon").checked,host:$("mqh").value.trim(),port:num("mqp"),user:$("mqu").value,pass:$("mqpw").value,topic:$("mqt").value.trim(),ha:$("mqha").checked}},"Zapisano");
+$("asave").onclick=()=>send("config",{admin:$("adm").value},"Zapisano");
+$("dsave").onclick=()=>send("config",{dbm:num("dbm")},"Zapisano");
+let G=null;async function diag(){if(!$("d-diag").open||$("p-set").hidden||document.hidden)return;try{G=await api("diag");$("log").textContent=G.log.slice().reverse().map(l=>(l.t?new Date(l.t*1e3).toLocaleString("pl"):"+"+l.up+" s")+"  "+l.s).join("\n")||"pusto";$("raw").textContent=G.raw.slice().reverse().map(r=>`${r.ok?"OK ":"?? "}${r.rssi} dBm ${(r.freq/1e6).toFixed(3)} ×${r.n}\n${r.hex}`).join("\n")||"Nic jeszcze nie odebrano."}catch(e){}}
+$("d-diag").ontoggle=diag;setInterval(diag,3000);
+$("dcopy").onclick=()=>{const t=JSON.stringify({diag:G,state:{...S,net:undefined}});const a=document.createElement("textarea");a.value=t;document.body.append(a);a.select();const o=document.execCommand("copy");a.remove();toast(o?"Skopiowano":"Nie udało się skopiować")};
+$("reb").onclick=()=>send("system",{a:"reboot"},"Uruchamiam ponownie");$("fac").onclick=()=>confirm("Usunąć wszystkie ustawienia, sieci i parowanie?")&&send("system",{a:"factory"},"Przywracam ustawienia");
+$("fwgo").onclick=()=>{const f=$("fw").files[0];if(!f)return toast("Najpierw wybierz plik");if(S.st&&S.st.on&&!confirm("Piec grzeje. Aktualizować mimo to?"))return;const x=new XMLHttpRequest,d=new FormData;d.append("f",f);x.open("POST","/api/update");x.setRequestHeader("X-Webasto","1");$("fwbar").hidden=false;$("fwgo").disabled=true;x.upload.onprogress=e=>$("fwbar").firstChild.style.width=e.loaded/e.total*100+"%";x.onloadend=()=>{$("fwbar").hidden=true;$("fwgo").disabled=false;let m="Aktualizacja nieudana";try{m=x.status==200?"Zaktualizowano, uruchamiam ponownie":JSON.parse(x.response).error}catch(e){}toast(m)};x.send(d)};
+tick().then(hist);
+</script></body></html>
